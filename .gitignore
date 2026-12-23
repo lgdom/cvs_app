@@ -19,3 +19,7 @@ data/session_cache.json
 
 # Local config (si aplica)
 .env
+
+# Archivos locales prescindibles / diseño fuente
+APP_proyecto_backup_full.zip
+assets/PLANTILLA.ai
