@@ -43,6 +43,8 @@ export function Layout({ activeTab, onChangeTab, children }: LayoutProps) {
   const { user, isOnline, logout } = useAuth();
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => getResolvedTheme());
   const visibleNavItems = NAV_ITEMS.filter((n) => !n.erpOnly || user?.can_sync_erp);
+  // Keep mobile bottom bar airy (max 5 primary field-sales tabs); Viáticos & Perfil live in mobile top header
+  const mobileBottomItems = visibleNavItems.filter((n) => n.key !== 'expenses' && n.key !== 'profile');
   const currentNav = visibleNavItems.find((n) => n.key === activeTab);
 
   useEffect(() => {
@@ -140,14 +142,40 @@ export function Layout({ activeTab, onChangeTab, children }: LayoutProps) {
               {currentNav?.label || 'Ventas'}
             </span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => onChangeTab('expenses')}
+              aria-label="Viáticos"
+              aria-current={activeTab === 'expenses' ? 'page' : undefined}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
+                activeTab === 'expenses'
+                  ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
+                  : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
+              }`}
+            >
+              <Receipt className="h-[18px] w-[18px]" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeTab('profile')}
+              aria-label="Perfil"
+              aria-current={activeTab === 'profile' ? 'page' : undefined}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
+                activeTab === 'profile'
+                  ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
+                  : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
+              }`}
+            >
+              <UserCircle className="h-[18px] w-[18px]" />
+            </button>
             <button
               type="button"
               onClick={handleToggleTheme}
               aria-label={resolvedTheme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
               className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
             >
-              {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {resolvedTheme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
             </button>
             <button
               type="button"
@@ -155,7 +183,7 @@ export function Layout({ activeTab, onChangeTab, children }: LayoutProps) {
               aria-label="Cerrar sesión"
               className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-[18px] w-[18px]" />
             </button>
           </div>
         </header>
@@ -177,12 +205,12 @@ export function Layout({ activeTab, onChangeTab, children }: LayoutProps) {
         </main>
       </div>
 
-      {/* Mobile bottom bar */}
+      {/* Mobile bottom bar (max 5 primary field-sales tabs) */}
       <nav
         aria-label="Navegación móvil"
         className="fixed bottom-0 inset-x-0 z-30 flex md:hidden bg-[var(--surface-sheet)] border-t border-[var(--line-subtle)] pb-[env(safe-area-inset-bottom)]"
       >
-        {visibleNavItems.map(({ key, shortLabel, icon: Icon }) => {
+        {mobileBottomItems.map(({ key, shortLabel, icon: Icon }) => {
           const active = activeTab === key;
           return (
             <button
