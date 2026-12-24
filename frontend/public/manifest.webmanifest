@@ -1,0 +1,10 @@
+{
+  "name": "CVS Ventas",
+  "short_name": "CVS Ventas",
+  "description": "Gestión comercial para agentes de ventas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#C81D25",
+  "orientation": "portrait-primary"
+}

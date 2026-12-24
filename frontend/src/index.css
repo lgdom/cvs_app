@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  /* Raw light & dark values */
+  --canvas-l: #FAFAFA;
+  --canvas-d: #111113;
+  --rail-l: #F3F3F5;
+  --rail-d: #17171A;
+  --sheet-l: #FFFFFF;
+  --sheet-d: #1B1B1F;
+  --subtle-l: #F4F4F6;
+  --subtle-d: #222227;
+
+  --line-subtle-l: #E4E4E7;
+  --line-subtle-d: #2B2B31;
+  --line-strong-l: #CFCFD5;
+  --line-strong-d: #3D3D46;
+
+  --ink-primary-l: #18181B;
+  --ink-primary-d: #F2F2F5;
+  --ink-secondary-l: #63636B;
+  --ink-secondary-d: #9C9CA8;
+
+  /* CVS brand crimson calibrated for comfortable contrast in both schemes */
+  --brand-l: #C81D25;
+  --brand-d: #E5484D;
+  --brand-hover-l: #A8151C;
+  --brand-hover-d: #F05A5F;
+  --brand-soft-l: #FDF1F2;
+  --brand-soft-d: #2C1719;
+
+  /* Semantic stock / billing tones */
+  --ok-l: #157347;
+  --ok-d: #4ADE80;
+  --ok-bg-l: #ECFDF3;
+  --ok-bg-d: #12261C;
+
+  --warn-l: #B45309;
+  --warn-d: #FBBF24;
+  --warn-bg-l: #FEF7E6;
+  --warn-bg-d: #292011;
+
+  --danger-l: #C81D25;
+  --danger-d: #F87171;
+  --danger-bg-l: #FEF2F2;
+  --danger-bg-d: #2C1517;
+
+  /* Adaptive semantic tokens (fallback = light, then @media, then light-dark()) */
+  --surface-canvas: var(--canvas-l);
+  --surface-rail: var(--rail-l);
+  --surface-sheet: var(--sheet-l);
+  --surface-subtle: var(--subtle-l);
+  --line-subtle: var(--line-subtle-l);
+  --line-strong: var(--line-strong-l);
+  --ink-primary: var(--ink-primary-l);
+  --ink-secondary: var(--ink-secondary-l);
+  --brand: var(--brand-l);
+  --brand-hover: var(--brand-hover-l);
+  --brand-soft: var(--brand-soft-l);
+  --stock-ok: var(--ok-l);
+  --stock-ok-bg: var(--ok-bg-l);
+  --stock-warn: var(--warn-l);
+  --stock-warn-bg: var(--warn-bg-l);
+  --stock-empty: var(--danger-l);
+  --stock-empty-bg: var(--danger-bg-l);
+
+  @media (prefers-color-scheme: dark) {
+    --surface-canvas: var(--canvas-d);
+    --surface-rail: var(--rail-d);
+    --surface-sheet: var(--sheet-d);
+    --surface-subtle: var(--subtle-d);
+    --line-subtle: var(--line-subtle-d);
+    --line-strong: var(--line-strong-d);
+    --ink-primary: var(--ink-primary-d);
+    --ink-secondary: var(--ink-secondary-d);
+    --brand: var(--brand-d);
+    --brand-hover: var(--brand-hover-d);
+    --brand-soft: var(--brand-soft-d);
+    --stock-ok: var(--ok-d);
+    --stock-ok-bg: var(--ok-bg-d);
+    --stock-warn: var(--warn-d);
+    --stock-warn-bg: var(--warn-bg-d);
+    --stock-empty: var(--danger-d);
+    --stock-empty-bg: var(--danger-bg-d);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-canvas: light-dark(var(--canvas-l), var(--canvas-d));
+    --surface-rail: light-dark(var(--rail-l), var(--rail-d));
+    --surface-sheet: light-dark(var(--sheet-l), var(--sheet-d));
+    --surface-subtle: light-dark(var(--subtle-l), var(--subtle-d));
+    --line-subtle: light-dark(var(--line-subtle-l), var(--line-subtle-d));
+    --line-strong: light-dark(var(--line-strong-l), var(--line-strong-d));
+    --ink-primary: light-dark(var(--ink-primary-l), var(--ink-primary-d));
+    --ink-secondary: light-dark(var(--ink-secondary-l), var(--ink-secondary-d));
+    --brand: light-dark(var(--brand-l), var(--brand-d));
+    --brand-hover: light-dark(var(--brand-hover-l), var(--brand-hover-d));
+    --brand-soft: light-dark(var(--brand-soft-l), var(--brand-soft-d));
+    --stock-ok: light-dark(var(--ok-l), var(--ok-d));
+    --stock-ok-bg: light-dark(var(--ok-bg-l), var(--ok-bg-d));
+    --stock-warn: light-dark(var(--warn-l), var(--warn-d));
+    --stock-warn-bg: light-dark(var(--warn-bg-l), var(--warn-bg-d));
+    --stock-empty: light-dark(var(--danger-l), var(--danger-d));
+    --stock-empty-bg: light-dark(var(--danger-bg-l), var(--danger-bg-d));
+  }
+
+  /* Reflect <meta name="color-scheme"> override in CSS */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--brand);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    background-color: var(--surface-sheet);
+    color: var(--ink-primary);
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A8A96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+    padding-right: 2.35rem !important;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
