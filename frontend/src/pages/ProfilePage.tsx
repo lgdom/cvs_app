@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../lib/api';
 import { applyThemePreference, getStoredTheme, ThemePreference } from '../lib/theme';
 
 export function ProfilePage() {
@@ -13,6 +14,11 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+
+  const [currPwd, setCurrPwd] = useState('');
+  const [newPwd, setNewPwd] = useState('');
+  const [pwdSaving, setPwdSaving] = useState(false);
+  const [pwdMsg, setPwdMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,6 +38,25 @@ export function ProfilePage() {
   const handleThemeSelect = (pref: ThemePreference) => {
     setThemePref(pref);
     applyThemePreference(pref);
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwdSaving(true);
+    setPwdMsg(null);
+    try {
+      await apiFetch('/api/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ current_password: currPwd, new_password: newPwd }),
+      });
+      setCurrPwd('');
+      setNewPwd('');
+      setPwdMsg({ type: 'ok', text: 'Contraseña actualizada.' });
+    } catch (err) {
+      setPwdMsg({ type: 'err', text: err instanceof Error ? err.message : 'No se pudo actualizar.' });
+    } finally {
+      setPwdSaving(false);
+    }
   };
 
   return (
@@ -117,6 +142,61 @@ export function ProfilePage() {
           {saving ? 'Guardando...' : 'Guardar cambios'}
         </button>
       </form>
+
+      {/* Password change */}
+      <section className="pt-6 border-t border-[var(--line-subtle)] space-y-4">
+        <h2 className="text-sm font-semibold text-[var(--ink-primary)]">Cambiar contraseña</h2>
+        <form onSubmit={handleChangePassword} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="pwd-curr" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+                Contraseña actual
+              </label>
+              <input
+                id="pwd-curr"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={currPwd}
+                onChange={(e) => setCurrPwd(e.target.value)}
+                className="w-full min-h-10 rounded-lg border border-[var(--line-strong)] px-3"
+              />
+            </div>
+            <div>
+              <label htmlFor="pwd-new" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+                Nueva contraseña
+              </label>
+              <input
+                id="pwd-new"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={newPwd}
+                onChange={(e) => setNewPwd(e.target.value)}
+                className="w-full min-h-10 rounded-lg border border-[var(--line-strong)] px-3"
+              />
+            </div>
+          </div>
+          {pwdMsg && (
+            <p
+              role="status"
+              className={`text-sm font-medium ${
+                pwdMsg.type === 'ok' ? 'text-[var(--stock-ok)]' : 'text-[var(--stock-empty)]'
+              }`}
+            >
+              {pwdMsg.text}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={pwdSaving}
+            className="min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+          >
+            {pwdSaving ? 'Actualizando...' : 'Actualizar contraseña'}
+          </button>
+        </form>
+      </section>
 
       {/* Three-state theme selector in settings surface (Modern Web Guidance) */}
       <section className="pt-6 border-t border-[var(--line-subtle)] space-y-3">

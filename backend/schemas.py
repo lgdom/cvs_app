@@ -13,8 +13,13 @@ class UserRegister(BaseModel):
 
 
 class UserLogin(BaseModel):
-    email: EmailStr
+    email: str = Field(min_length=2)
     password: str
+
+
+class UserPasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=6)
 
 
 class UserProfileUpdate(BaseModel):

@@ -71,7 +71,7 @@ export function LoginPage() {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form method="post" onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <>
                 <div>
@@ -125,20 +125,20 @@ export function LoginPage() {
 
             <div>
               <label htmlFor="auth-email" className="block text-sm font-medium text-[var(--ink-primary)] mb-1">
-                Correo electrónico
+                {mode === 'login' ? 'Usuario o correo' : 'Correo electrónico'}
               </label>
               <input
                 id="auth-email"
-                name="email"
-                type="email"
+                name={mode === 'login' ? 'username' : 'email'}
+                type={mode === 'login' ? 'text' : 'email'}
                 required
-                autoComplete="email"
+                autoComplete={mode === 'login' ? 'username' : 'email'}
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nombre@cvs.mx"
+                placeholder={mode === 'login' ? 'Usuario de Therion o correo' : 'nombre@cvs.mx'}
                 className="w-full min-h-11 rounded-lg border border-[var(--line-strong)] px-3.5"
               />
             </div>

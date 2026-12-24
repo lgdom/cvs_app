@@ -26,7 +26,7 @@ DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'cvs_v2.db'}")
 # JWT Auth
 JWT_SECRET = os.getenv("JWT_SECRET", "cvs-dev-secret-change-in-production-2026")
 JWT_ALGORITHM = "HS256"
-JWT_EXPIRE_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "168"))  # 7 días
+JWT_EXPIRE_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "720"))  # 30 días
 
 # Google Drive
 DRIVE_FOLDER_ID = os.getenv("DRIVE_FOLDER_ID", "1bvF7yuIRiJQ0oiXiZ6s3JD8goy1DUi1K")
