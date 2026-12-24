@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvs-ventas-v2-shell-2';
+const CACHE_NAME = 'cvs-ventas-v2-shell-3';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -20,10 +20,28 @@ export function getResolvedTheme(pref: ThemePreference = getStoredTheme()): 'lig
   return 'light';
 }
 
+function syncThemeColorMeta(pref: ThemePreference): void {
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (metas.length === 0) return;
+  if (pref === 'system') {
+    metas.forEach((m) => {
+      const media = m.getAttribute('media') || '';
+      if (media.includes('dark')) m.content = '#1B1B1F';
+      else m.content = '#FFFFFF';
+    });
+  } else {
+    const color = pref === 'dark' ? '#1B1B1F' : '#FFFFFF';
+    metas.forEach((m) => {
+      m.content = color;
+    });
+  }
+}
+
 export function applyThemePreference(pref: ThemePreference): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   const content = pref === 'system' ? 'light dark' : pref;
   if (meta) meta.content = content;
+  syncThemeColorMeta(pref);
   try {
     if (pref === 'system') localStorage.removeItem(STORAGE_KEY);
     else localStorage.setItem(STORAGE_KEY, pref);

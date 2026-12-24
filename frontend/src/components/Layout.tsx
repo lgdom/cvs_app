@@ -130,9 +130,9 @@ export function Layout({ activeTab, onChangeTab, children }: LayoutProps) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col md:pl-56 pb-20 md:pb-10">
+      <div className="flex-1 flex flex-col md:pl-56 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-10">
         {/* Compact mobile header */}
-        <header className="sticky top-0 z-20 flex md:hidden items-center justify-between bg-[var(--surface-sheet)] border-b border-[var(--line-subtle)] px-4 h-14">
+        <header className="sticky top-0 z-20 flex md:hidden items-center justify-between bg-[var(--surface-sheet)] border-b border-[var(--line-subtle)] px-4 pt-[env(safe-area-inset-top)] min-h-14">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-sm font-bold text-[var(--brand)] shrink-0">CVS</span>
             <span className="text-[var(--line-strong)]">/</span>
@@ -180,7 +180,7 @@ export function Layout({ activeTab, onChangeTab, children }: LayoutProps) {
       {/* Mobile bottom bar */}
       <nav
         aria-label="Navegación móvil"
-        className="fixed bottom-0 inset-x-0 z-30 flex md:hidden bg-[var(--surface-sheet)] border-t border-[var(--line-subtle)]"
+        className="fixed bottom-0 inset-x-0 z-30 flex md:hidden bg-[var(--surface-sheet)] border-t border-[var(--line-subtle)] pb-[env(safe-area-inset-bottom)]"
       >
         {visibleNavItems.map(({ key, shortLabel, icon: Icon }) => {
           const active = activeTab === key;
