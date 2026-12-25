@@ -375,35 +375,35 @@ export function ErpOrderPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             disabled={reconnecting}
             onClick={handleReconnect}
-            className="inline-flex items-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
           >
-            <RefreshCw className={`h-4 w-4 ${reconnecting ? 'animate-spin' : ''}`} />
-            {reconnecting ? 'Reconectando...' : 'Renovar sesión ERP'}
+            <RefreshCw className={`h-4 w-4 shrink-0 ${reconnecting ? 'animate-spin' : ''}`} />
+            <span>{reconnecting ? 'Reconectando...' : 'Renovar sesión'}</span>
           </button>
 
           <button
             type="button"
             disabled={loadingClients}
             onClick={() => fetchClients(true)}
-            className="inline-flex items-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
           >
-            <RefreshCw className={`h-4 w-4 ${loadingClients ? 'animate-spin' : ''}`} />
-            {loadingClients ? 'Sincronizando...' : 'Actualizar clientes'}
+            <RefreshCw className={`h-4 w-4 shrink-0 ${loadingClients ? 'animate-spin' : ''}`} />
+            <span>{loadingClients ? 'Sincronizando...' : 'Clientes ERP'}</span>
           </button>
 
           <button
             type="button"
             disabled={submitting || (lines.length === 0 && !selectedClient && !manualCode && !ordenCompra)}
             onClick={() => setConfirmClearOpen(true)}
-            className="inline-flex items-center gap-1.5 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--stock-empty)] hover:bg-[var(--stock-empty-bg)] disabled:opacity-40"
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--stock-empty)] hover:bg-[var(--stock-empty-bg)] disabled:opacity-40"
           >
-            <Trash2 className="h-4 w-4" />
-            Limpiar todo
+            <Trash2 className="h-4 w-4 shrink-0" />
+            <span>Limpiar todo</span>
           </button>
         </div>
       </header>
@@ -940,7 +940,7 @@ export function ErpOrderPage() {
             type="button"
             disabled={submitting || !config || lines.length === 0}
             onClick={() => setConfirmOpen(true)}
-            className="inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             {submitting ? 'Subiendo al ERP...' : 'Subir pedido al ERP'}

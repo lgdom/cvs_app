@@ -137,7 +137,7 @@ export function ProfilePage() {
         <button
           type="submit"
           disabled={saving}
-          className="min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
+          className="w-full sm:w-auto min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
         >
           {saving ? 'Guardando...' : 'Guardar cambios'}
         </button>
@@ -191,7 +191,7 @@ export function ProfilePage() {
           <button
             type="submit"
             disabled={pwdSaving}
-            className="min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+            className="w-full sm:w-auto min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
           >
             {pwdSaving ? 'Actualizando...' : 'Actualizar contraseña'}
           </button>

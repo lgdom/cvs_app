@@ -384,7 +384,7 @@ export function ExpensesPage() {
           <button
             type="button"
             onClick={handleDownloadSolicitud}
-            className="inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)]"
           >
             <FileSpreadsheet className="h-4 w-4" /> Descargar solicitud (.xlsx)
           </button>
@@ -532,7 +532,7 @@ export function ExpensesPage() {
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)]"
             >
               <Plus className="h-4 w-4" /> Agregar factura
             </button>
@@ -637,7 +637,7 @@ export function ExpensesPage() {
               type="button"
               onClick={handleDownloadComprobacion}
               disabled={invoices.length === 0}
-              className="inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-50"
             >
               <FileSpreadsheet className="h-4 w-4" /> Descargar comprobación (.xlsx)
             </button>

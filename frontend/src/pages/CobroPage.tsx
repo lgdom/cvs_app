@@ -197,24 +197,24 @@ export function CobroPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           <button
             type="button"
             onClick={() => setShowCredsForm((v) => !v)}
-            className="inline-flex items-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]"
+            className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]"
           >
-            <Lock className="h-4 w-4" />
-            Credenciales
+            <Lock className="h-4 w-4 shrink-0" />
+            <span>Credenciales</span>
           </button>
 
           <button
             type="button"
             disabled={loading}
             onClick={() => fetchStatement(therionUser, therionPwd)}
-            className="inline-flex items-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            {loading ? 'Consultando...' : 'Actualizar'}
+            <RefreshCw className={`h-4 w-4 shrink-0 ${loading ? 'animate-spin' : ''}`} />
+            <span>{loading ? 'Consultando...' : 'Actualizar'}</span>
           </button>
         </div>
       </header>
@@ -371,7 +371,7 @@ export function CobroPage() {
                   type="button"
                   disabled={downloadingPdf || selectedAccounts.length === 0}
                   onClick={handleDownloadPdf}
-                  className="inline-flex items-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-50"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-50"
                 >
                   <FileDown className="h-4 w-4" />
                   {downloadingPdf

@@ -325,15 +325,15 @@ export function ScanOrderPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
       )}
 
       <div className="border border-[var(--line-subtle)] rounded-lg bg-[var(--surface-sheet)] p-5 space-y-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <label className="inline-flex cursor-pointer items-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)]">
-            <Camera className="h-4 w-4" />
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <label className="inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)]">
+            <Camera className="h-4 w-4 shrink-0" />
             <span>Tomar foto</span>
             <input type="file" accept="image/*" capture="environment" onChange={handleFileChange} className="sr-only" />
           </label>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 min-h-11 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-4 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
-            <ImagePlus className="h-4 w-4" />
+          <label className="inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-4 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
+            <ImagePlus className="h-4 w-4 shrink-0" />
             <span>Subir imagen</span>
             <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={handleFileChange} className="sr-only" />
           </label>
@@ -343,10 +343,10 @@ export function ScanOrderPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
               type="button"
               onClick={handleAnalyze}
               disabled={analyzing}
-              className="inline-flex items-center gap-2 min-h-11 rounded-lg bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--surface-sheet)] hover:opacity-90 disabled:opacity-60"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 min-h-11 rounded-lg bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--surface-sheet)] hover:opacity-90 disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4" />
-              {analyzing ? 'Analizando...' : 'Analizar lista'}
+              <Sparkles className="h-4 w-4 shrink-0" />
+              <span>{analyzing ? 'Analizando...' : 'Analizar lista'}</span>
             </button>
           )}
         </div>
@@ -501,7 +501,7 @@ export function ScanOrderPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
               </div>
             )}
 
-            <div className="flex flex-wrap gap-2.5">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5">
               <button
                 type="button"
                 disabled={sending || matchedLines.length === 0}

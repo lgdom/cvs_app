@@ -590,19 +590,19 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={() => loadAll(true)}
             disabled={reloading}
-            className="inline-flex items-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
           >
-            <RefreshCw className={`h-4 w-4 ${reloading ? 'animate-spin' : ''}`} />
-            Actualizar
+            <RefreshCw className={`h-4 w-4 shrink-0 ${reloading ? 'animate-spin' : ''}`} />
+            <span>Actualizar</span>
           </button>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
-            <Upload className="h-4 w-4" />
+          <label className="inline-flex cursor-pointer items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
+            <Upload className="h-4 w-4 shrink-0" />
             <span>Cargar Excel</span>
             <input type="file" accept=".xlsx,.xls,.csv" onChange={handleUploadFile} className="sr-only" />
           </label>
@@ -611,25 +611,25 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
             type="button"
             onClick={() => setShowPdfOptions((v) => !v)}
             aria-expanded={showPdfOptions}
-            className={`inline-flex items-center gap-1.5 min-h-10 rounded-lg border px-3 text-sm font-medium transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 min-h-10 rounded-lg border px-3 text-sm font-medium transition-colors ${
               showPdfOptions || pdfPriceLists.length > 0
                 ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]'
                 : 'border-[var(--line-strong)] bg-[var(--surface-sheet)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
             }`}
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-4 w-4 shrink-0" />
             <span>Opciones PDF{pdfPriceLists.length > 0 ? ` (${pdfPriceLists.length})` : ''}</span>
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showPdfOptions ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${showPdfOptions ? 'rotate-180' : ''}`} />
           </button>
 
           <button
             type="button"
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
-            className="inline-flex items-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
           >
-            <FileDown className="h-4 w-4" />
-            {downloadingPdf ? 'Generando...' : 'Descargar PDF'}
+            <FileDown className="h-4 w-4 shrink-0" />
+            <span>{downloadingPdf ? 'Generando...' : 'Descargar PDF'}</span>
           </button>
         </div>
       </header>
@@ -1111,54 +1111,56 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
                 </label>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center pt-1">
                 <button
                   type="button"
                   disabled={exportingImage}
                   onClick={() => handleRevisionImage(false)}
-                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg bg-[var(--brand)] px-3.5 text-sm font-semibold text-white hover:bg-[var(--brand-hover)] disabled:opacity-60"
                 >
-                  <ImageDown className="h-4 w-4" />
-                  {exportingImage ? 'Generando...' : 'Descargar imagen'}
+                  <ImageDown className="h-4 w-4 shrink-0" />
+                  <span>{exportingImage ? 'Generando...' : 'Descargar'}</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={exportingImage}
                   onClick={() => handleRevisionImage(true)}
-                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-4 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] disabled:opacity-60"
                 >
-                  <Share2 className="h-4 w-4" />
-                  Compartir
+                  <Share2 className="h-4 w-4 shrink-0" />
+                  <span>Compartir</span>
                 </button>
 
                 {user?.can_sync_erp && (
                   <button
                     type="button"
                     onClick={handlePrepareErpOrder}
-                    className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--brand)] bg-[var(--brand-soft)] px-4 text-sm font-semibold text-[var(--brand)] hover:bg-[var(--brand)] hover:text-white transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--brand)] bg-[var(--brand-soft)] px-3.5 text-sm font-semibold text-[var(--brand)] hover:bg-[var(--brand)] hover:text-white transition-colors"
                   >
-                    <Send className="h-4 w-4" />
-                    Preparar pedido ERP
+                    <Send className="h-4 w-4 shrink-0" />
+                    <span>Pedido ERP</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={handleSendMissingToOrders}
-                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-4 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]"
+                  className={`inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-sheet)] px-3.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] ${
+                    user?.can_sync_erp ? '' : 'col-span-2 sm:col-span-1'
+                  }`}
                 >
-                  <ClipboardPlus className="h-4 w-4" />
-                  Respaldar agotados
+                  <ClipboardPlus className="h-4 w-4 shrink-0" />
+                  <span>Respaldar</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowLivePreview((v) => !v)}
-                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-lg px-3 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] lg:ml-auto"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 min-h-10 rounded-lg px-3 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] lg:ml-auto"
                 >
-                  {showLivePreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  {showLivePreview ? 'Ocultar vista previa' : 'Ver vista previa'}
+                  {showLivePreview ? <EyeOff className="h-4 w-4 shrink-0" /> : <Eye className="h-4 w-4 shrink-0" />}
+                  <span>{showLivePreview ? 'Ocultar vista previa' : 'Ver vista previa'}</span>
                 </button>
               </div>
 
