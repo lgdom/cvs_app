@@ -436,54 +436,98 @@ export function CobroPage() {
             {filtered.length === 0 ? (
               <div className="p-8 text-center text-sm text-[var(--ink-secondary)]">Sin facturas con ese filtro.</div>
             ) : (
-              <div tabIndex={0} role="region" aria-label="Facturas" className="table-wrapper max-h-[520px]">
-                <table className="w-full text-left text-sm border-collapse">
-                  <thead className="sticky top-0 z-10 bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-secondary)] border-b border-[var(--line-subtle)]">
-                    <tr>
-                      <th className="px-4 py-2.5">Cliente y folio</th>
-                      <th className="px-3 py-2.5">Vencimiento</th>
-                      <th className="px-3 py-2.5 text-right">Saldo</th>
-                      <th className="px-4 py-2.5 text-right">Vigencia</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--line-subtle)]">
-                    {filtered.map((inv, idx) => {
-                      const vigCls =
-                        inv.estado === 'vencido'
-                          ? 'text-[var(--stock-empty)] font-semibold'
-                          : inv.estado === 'pronto'
-                          ? 'text-[var(--stock-warn)] font-semibold'
-                          : 'text-[var(--stock-ok)] font-medium';
-                      return (
-                        <tr key={`${inv.folio}-${idx}`} className="hover:bg-[var(--surface-subtle)]/60">
-                          <td className="px-4 py-3">
-                            <div className="font-semibold text-[var(--ink-primary)]">
-                              {inv.clave ? `${inv.clave} - ` : ''}
-                              {inv.cliente}
-                            </div>
-                            <div className="text-xs text-[var(--ink-secondary)] tabular">
-                              Folio {inv.folio} · {inv.fecha}
-                            </div>
-                          </td>
-                          <td className="px-3 py-3 text-sm text-[var(--ink-primary)] tabular whitespace-nowrap">
-                            {inv.vencimiento}
-                          </td>
-                          <td className="px-3 py-3 text-right font-semibold text-[var(--ink-primary)] tabular whitespace-nowrap">
+              <>
+                {/* Mobile stacked hairline list */}
+                <div
+                  role="list"
+                  aria-label="Facturas"
+                  className="md:hidden divide-y divide-[var(--line-subtle)] max-h-[65vh] overflow-y-auto"
+                >
+                  {filtered.map((inv, idx) => {
+                    const vigCls =
+                      inv.estado === 'vencido'
+                        ? 'text-[var(--stock-empty)] font-semibold'
+                        : inv.estado === 'pronto'
+                        ? 'text-[var(--stock-warn)] font-semibold'
+                        : 'text-[var(--stock-ok)] font-medium';
+                    return (
+                      <div key={`m-${inv.folio}-${idx}`} role="listitem" className="px-3.5 py-3 space-y-1">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <div className="text-sm font-semibold text-[var(--ink-primary)] leading-snug min-w-0">
+                            {inv.clave ? `${inv.clave} - ` : ''}
+                            {inv.cliente}
+                          </div>
+                          <div className="text-sm font-bold text-[var(--ink-primary)] tabular whitespace-nowrap shrink-0">
                             {fmtMoney(inv.saldo)}
-                          </td>
-                          <td className={`px-4 py-3 text-right whitespace-nowrap text-xs tabular ${vigCls}`}>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-xs tabular">
+                          <span className="text-[var(--ink-secondary)]">
+                            Folio {inv.folio} · Vence {inv.vencimiento}
+                          </span>
+                          <span className={`whitespace-nowrap shrink-0 ${vigCls}`}>
                             {inv.vigencia < 0
                               ? `${Math.abs(inv.vigencia)} d vencida`
                               : inv.vigencia === 0
                               ? 'Vence hoy'
                               : `${inv.vigencia} d`}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop table */}
+                <div tabIndex={0} role="region" aria-label="Facturas" className="hidden md:block table-wrapper max-h-[520px]">
+                  <table className="w-full text-left text-sm border-collapse">
+                    <thead className="sticky top-0 z-10 bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-secondary)] border-b border-[var(--line-subtle)]">
+                      <tr>
+                        <th className="px-4 py-2.5">Cliente y folio</th>
+                        <th className="px-3 py-2.5">Vencimiento</th>
+                        <th className="px-3 py-2.5 text-right">Saldo</th>
+                        <th className="px-4 py-2.5 text-right">Vigencia</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--line-subtle)]">
+                      {filtered.map((inv, idx) => {
+                        const vigCls =
+                          inv.estado === 'vencido'
+                            ? 'text-[var(--stock-empty)] font-semibold'
+                            : inv.estado === 'pronto'
+                            ? 'text-[var(--stock-warn)] font-semibold'
+                            : 'text-[var(--stock-ok)] font-medium';
+                        return (
+                          <tr key={`${inv.folio}-${idx}`} className="hover:bg-[var(--surface-subtle)]/60">
+                            <td className="px-4 py-3">
+                              <div className="font-semibold text-[var(--ink-primary)]">
+                                {inv.clave ? `${inv.clave} - ` : ''}
+                                {inv.cliente}
+                              </div>
+                              <div className="text-xs text-[var(--ink-secondary)] tabular">
+                                Folio {inv.folio} · {inv.fecha}
+                              </div>
+                            </td>
+                            <td className="px-3 py-3 text-sm text-[var(--ink-primary)] tabular whitespace-nowrap">
+                              {inv.vencimiento}
+                            </td>
+                            <td className="px-3 py-3 text-right font-semibold text-[var(--ink-primary)] tabular whitespace-nowrap">
+                              {fmtMoney(inv.saldo)}
+                            </td>
+                            <td className={`px-4 py-3 text-right whitespace-nowrap text-xs tabular ${vigCls}`}>
+                              {inv.vigencia < 0
+                                ? `${Math.abs(inv.vigencia)} d vencida`
+                                : inv.vigencia === 0
+                                ? 'Vence hoy'
+                                : `${inv.vigencia} d`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </>

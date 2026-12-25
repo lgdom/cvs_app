@@ -128,9 +128,7 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
     try {
       const [invRes, catRes, revRes, pricesRes] = await Promise.all([
         apiFetch<InventoryResponse>(`/api/inventory?force=${force ? 'true' : 'false'}`),
-        apiFetch<{ clients: ClientItem[]; clients_source?: string }>(
-          `/api/inventory/catalogs?force_clients=${force ? 'true' : 'false'}`
-        ),
+        apiFetch<{ clients: ClientItem[]; clients_source?: string }>('/api/inventory/catalogs'),
         apiFetch<RevisionItem[]>('/api/inventory/revision'),
         apiFetch<{ price_lists: string[] }>('/api/prices').catch(() => null),
       ]);
@@ -757,91 +755,178 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center text-sm text-[var(--ink-secondary)]">Sin resultados para "{query}".</div>
         ) : (
-          <div tabIndex={0} role="region" aria-label="Listado de existencias" className="table-wrapper max-h-[470px]">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead className="sticky top-0 z-10 bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-secondary)] border-b border-[var(--line-subtle)]">
-                <tr>
-                  <th className="px-4 py-2.5">Producto</th>
-                  <th className="px-3 py-2.5 text-right">Existencia</th>
-                  <th className="px-3 py-2.5 text-right">Corta cad.</th>
-                  <th className="px-4 py-2.5 text-right">Agregar</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--line-subtle)]">
-                {visibleSlice.map((item) => {
-                  const currentQty = qtyMap[item.CODIGO];
-                  return (
-                    <tr key={item.CODIGO} className="hover:bg-[var(--surface-subtle)]/60">
-                      <td className="px-4 py-3">
-                        <div className="flex items-baseline gap-2 flex-wrap">
-                          <span className="text-xs font-medium text-[var(--ink-secondary)] tabular">
-                            {item.CODIGO}
-                          </span>
-                          <span className="font-semibold text-[var(--ink-primary)]">{item.PRODUCTO}</span>
-                        </div>
-                        <div className="text-xs text-[var(--ink-secondary)] mt-0.5">{item.SUSTANCIA}</div>
-                      </td>
-                      <td className="px-3 py-3 text-right tabular">
+          <>
+            {/* Mobile stacked hairline list (zero horizontal scroll) */}
+            <div
+              role="list"
+              aria-label="Listado de existencias"
+              className="md:hidden divide-y divide-[var(--line-subtle)] max-h-[65vh] overflow-y-auto"
+            >
+              {visibleSlice.map((item) => {
+                const currentQty = qtyMap[item.CODIGO];
+                return (
+                  <div key={item.CODIGO} role="listitem" className="px-3.5 py-3 space-y-2.5">
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-1.5 flex-wrap leading-snug">
+                        <span className="text-xs font-medium text-[var(--ink-secondary)] tabular">
+                          {item.CODIGO}
+                        </span>
+                        <span className="text-sm font-semibold text-[var(--ink-primary)]">{item.PRODUCTO}</span>
+                      </div>
+                      {item.SUSTANCIA && (
+                        <div className="text-xs text-[var(--ink-secondary)] mt-0.5 leading-snug">{item.SUSTANCIA}</div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3 text-xs tabular">
                         <span
                           className={`font-semibold ${
                             item.EXISTENCIA > 0
                               ? 'text-[var(--stock-ok)]'
                               : item.CORTA_CAD === 0
                               ? 'text-[var(--stock-empty)]'
-                              : 'text-[var(--ink-secondary)]/60'
+                              : 'text-[var(--ink-secondary)]'
                           }`}
                         >
-                          {item.EXISTENCIA}
+                          {item.EXISTENCIA > 0
+                            ? `Exist. ${item.EXISTENCIA}`
+                            : item.CORTA_CAD === 0
+                            ? 'Agotado'
+                            : 'Exist. 0'}
                         </span>
-                      </td>
-                      <td className="px-3 py-3 text-right tabular">
-                        <span
-                          className={`font-semibold ${
-                            item.CORTA_CAD > 0 ? 'text-[var(--stock-warn)]' : 'text-[var(--ink-secondary)]/45'
+                        {item.CORTA_CAD > 0 && (
+                          <span className="font-semibold text-[var(--stock-warn)]">
+                            CC {item.CORTA_CAD}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="inline-flex items-center gap-1.5 shrink-0">
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          placeholder="0"
+                          aria-label={`Piezas para ${item.CODIGO}`}
+                          value={currentQty ?? ''}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setQtyMap((prev) => {
+                              const next = { ...prev };
+                              if (raw === '' || Number(raw) <= 0) delete next[item.CODIGO];
+                              else next[item.CODIGO] = Math.floor(Number(raw));
+                              return next;
+                            });
+                          }}
+                          className={`w-16 min-h-9 rounded-md border px-2 text-center text-sm tabular ${
+                            currentQty && currentQty > 0
+                              ? 'border-[var(--brand)] bg-[var(--brand-soft)] font-semibold text-[var(--brand)]'
+                              : 'border-[var(--line-strong)]'
                           }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleAddRevision(item)}
+                          aria-label={`Agregar ${item.PRODUCTO}`}
+                          className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-primary)] hover:bg-[var(--brand)] hover:text-white transition-colors"
                         >
-                          {item.CORTA_CAD}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <input
-                            type="number"
-                            min={0}
-                            placeholder="0"
-                            aria-label={`Piezas para ${item.CODIGO}`}
-                            value={currentQty ?? ''}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              setQtyMap((prev) => {
-                                const next = { ...prev };
-                                if (raw === '' || Number(raw) <= 0) delete next[item.CODIGO];
-                                else next[item.CODIGO] = Math.floor(Number(raw));
-                                return next;
-                              });
-                            }}
-                            className={`w-16 min-h-9 rounded-md border px-2 text-center text-sm tabular ${
-                              currentQty && currentQty > 0
-                                ? 'border-[var(--brand)] bg-[var(--brand-soft)] font-semibold text-[var(--brand)]'
-                                : 'border-[var(--line-strong)]'
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop table */}
+            <div tabIndex={0} role="region" aria-label="Listado de existencias" className="hidden md:block table-wrapper max-h-[470px]">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead className="sticky top-0 z-10 bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-secondary)] border-b border-[var(--line-subtle)]">
+                  <tr>
+                    <th className="px-4 py-2.5">Producto</th>
+                    <th className="px-3 py-2.5 text-right">Existencia</th>
+                    <th className="px-3 py-2.5 text-right">Corta cad.</th>
+                    <th className="px-4 py-2.5 text-right">Agregar</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--line-subtle)]">
+                  {visibleSlice.map((item) => {
+                    const currentQty = qtyMap[item.CODIGO];
+                    return (
+                      <tr key={item.CODIGO} className="hover:bg-[var(--surface-subtle)]/60">
+                        <td className="px-4 py-3">
+                          <div className="flex items-baseline gap-2 flex-wrap">
+                            <span className="text-xs font-medium text-[var(--ink-secondary)] tabular">
+                              {item.CODIGO}
+                            </span>
+                            <span className="font-semibold text-[var(--ink-primary)]">{item.PRODUCTO}</span>
+                          </div>
+                          <div className="text-xs text-[var(--ink-secondary)] mt-0.5">{item.SUSTANCIA}</div>
+                        </td>
+                        <td className="px-3 py-3 text-right tabular">
+                          <span
+                            className={`font-semibold ${
+                              item.EXISTENCIA > 0
+                                ? 'text-[var(--stock-ok)]'
+                                : item.CORTA_CAD === 0
+                                ? 'text-[var(--stock-empty)]'
+                                : 'text-[var(--ink-secondary)]/60'
                             }`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleAddRevision(item)}
-                            aria-label={`Agregar ${item.PRODUCTO}`}
-                            className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-primary)] hover:bg-[var(--brand)] hover:text-white transition-colors"
                           >
-                            <Plus className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                            {item.EXISTENCIA}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 text-right tabular">
+                          <span
+                            className={`font-semibold ${
+                              item.CORTA_CAD > 0 ? 'text-[var(--stock-warn)]' : 'text-[var(--ink-secondary)]/45'
+                            }`}
+                          >
+                            {item.CORTA_CAD}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              min={0}
+                              placeholder="0"
+                              aria-label={`Piezas para ${item.CODIGO}`}
+                              value={currentQty ?? ''}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                setQtyMap((prev) => {
+                                  const next = { ...prev };
+                                  if (raw === '' || Number(raw) <= 0) delete next[item.CODIGO];
+                                  else next[item.CODIGO] = Math.floor(Number(raw));
+                                  return next;
+                                });
+                              }}
+                              className={`w-16 min-h-9 rounded-md border px-2 text-center text-sm tabular ${
+                                currentQty && currentQty > 0
+                                  ? 'border-[var(--brand)] bg-[var(--brand-soft)] font-semibold text-[var(--brand)]'
+                                  : 'border-[var(--line-strong)]'
+                              }`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleAddRevision(item)}
+                              aria-label={`Agregar ${item.PRODUCTO}`}
+                              className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-primary)] hover:bg-[var(--brand)] hover:text-white transition-colors"
+                            >
+                              <Plus className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
         <div className="border-t border-[var(--line-subtle)] bg-[var(--surface-subtle)]/50 px-4 py-2 text-xs text-[var(--ink-secondary)] tabular">
           {visibleSlice.length} de {filtered.length} productos

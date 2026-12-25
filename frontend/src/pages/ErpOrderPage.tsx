@@ -781,36 +781,42 @@ export function ErpOrderPage() {
             Agrega productos arriba o envíalos desde Existencias / Capturar.
           </p>
         ) : (
-          <div className="overflow-x-auto border border-[var(--line-subtle)] rounded-lg">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead className="bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-secondary)] border-b border-[var(--line-subtle)]">
-                <tr>
-                  <th className="px-3.5 py-2.5">Producto</th>
-                  <th className="px-2.5 py-2.5 text-center w-24">Cant.</th>
-                  <th className="px-2.5 py-2.5 w-32">Lista</th>
-                  <th className="px-2 py-2.5 w-10"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--line-subtle)]">
-                {lines.map((ln, idx) => (
-                  <tr key={`${ln.codigo}-${idx}`}>
-                    <td className="px-3.5 py-2.5">
-                      <span className="text-xs font-semibold text-[var(--ink-secondary)] tabular mr-2">{ln.codigo}</span>
-                      <span className="font-medium text-[var(--ink-primary)]">{ln.producto}</span>
-                    </td>
-                    <td className="px-2.5 py-2.5 text-center">
+          <>
+            {/* Mobile stacked hairline list */}
+            <div className="md:hidden divide-y divide-[var(--line-subtle)] border border-[var(--line-subtle)] rounded-lg">
+              {lines.map((ln, idx) => (
+                <div key={`m-${ln.codigo}-${idx}`} className="p-3 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 leading-snug">
+                      <span className="text-xs font-semibold text-[var(--ink-secondary)] tabular mr-1.5">{ln.codigo}</span>
+                      <span className="text-sm font-medium text-[var(--ink-primary)]">{ln.producto}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
+                      aria-label={`Quitar ${ln.codigo}`}
+                      className="h-9 w-9 flex items-center justify-center rounded-md text-[var(--ink-secondary)] hover:text-[var(--stock-empty)] shrink-0 -mt-1 -mr-1"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-[105px_1fr] gap-2.5 items-center">
+                    <label className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+                      <span>Cant.</span>
                       <input
                         type="number"
+                        inputMode="numeric"
                         min={1}
                         value={ln.cantidad}
                         onChange={(e) => {
                           const val = Math.max(1, Number(e.target.value) || 1);
                           setLines((prev) => prev.map((x, i) => (i === idx ? { ...x, cantidad: val } : x)));
                         }}
-                        className="w-16 min-h-8 rounded-md border border-[var(--line-strong)] text-center text-sm tabular"
+                        className="w-full min-h-9 rounded-md border border-[var(--line-strong)] px-2 text-center text-sm font-semibold tabular"
                       />
-                    </td>
-                    <td className="px-2.5 py-2.5">
+                    </label>
+                    <label className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+                      <span>Lista</span>
                       {config && config.price_lists.length > 0 ? (
                         <select
                           value={ln.lista_precio}
@@ -819,7 +825,7 @@ export function ErpOrderPage() {
                               prev.map((x, i) => (i === idx ? { ...x, lista_precio: e.target.value } : x))
                             )
                           }
-                          className="w-full min-h-8 rounded-md border border-[var(--line-strong)] px-2 text-xs font-semibold tabular"
+                          className="w-full min-h-9 rounded-md border border-[var(--line-strong)] px-2.5 text-xs font-semibold tabular"
                         >
                           {config.price_lists.map((pl) => (
                             <option key={pl.code} value={pl.code}>
@@ -830,22 +836,79 @@ export function ErpOrderPage() {
                       ) : (
                         <span className="text-xs text-[var(--ink-secondary)]">—</span>
                       )}
-                    </td>
-                    <td className="px-2 py-2.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
-                        aria-label={`Quitar ${ln.codigo}`}
-                        className="h-8 w-8 flex items-center justify-center rounded-md text-[var(--ink-secondary)] hover:text-[var(--stock-empty)]"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </td>
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto border border-[var(--line-subtle)] rounded-lg">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead className="bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-secondary)] border-b border-[var(--line-subtle)]">
+                  <tr>
+                    <th className="px-3.5 py-2.5">Producto</th>
+                    <th className="px-2.5 py-2.5 text-center w-24">Cant.</th>
+                    <th className="px-2.5 py-2.5 w-32">Lista</th>
+                    <th className="px-2 py-2.5 w-10"></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[var(--line-subtle)]">
+                  {lines.map((ln, idx) => (
+                    <tr key={`${ln.codigo}-${idx}`}>
+                      <td className="px-3.5 py-2.5">
+                        <span className="text-xs font-semibold text-[var(--ink-secondary)] tabular mr-2">{ln.codigo}</span>
+                        <span className="font-medium text-[var(--ink-primary)]">{ln.producto}</span>
+                      </td>
+                      <td className="px-2.5 py-2.5 text-center">
+                        <input
+                          type="number"
+                          min={1}
+                          value={ln.cantidad}
+                          onChange={(e) => {
+                            const val = Math.max(1, Number(e.target.value) || 1);
+                            setLines((prev) => prev.map((x, i) => (i === idx ? { ...x, cantidad: val } : x)));
+                          }}
+                          className="w-16 min-h-8 rounded-md border border-[var(--line-strong)] text-center text-sm tabular"
+                        />
+                      </td>
+                      <td className="px-2.5 py-2.5">
+                        {config && config.price_lists.length > 0 ? (
+                          <select
+                            value={ln.lista_precio}
+                            onChange={(e) =>
+                              setLines((prev) =>
+                                prev.map((x, i) => (i === idx ? { ...x, lista_precio: e.target.value } : x))
+                              )
+                            }
+                            className="w-full min-h-8 rounded-md border border-[var(--line-strong)] px-2 text-xs font-semibold tabular"
+                          >
+                            {config.price_lists.map((pl) => (
+                              <option key={pl.code} value={pl.code}>
+                                {pl.code}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="text-xs text-[var(--ink-secondary)]">—</span>
+                        )}
+                      </td>
+                      <td className="px-2 py-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
+                          aria-label={`Quitar ${ln.codigo}`}
+                          className="h-8 w-8 flex items-center justify-center rounded-md text-[var(--ink-secondary)] hover:text-[var(--stock-empty)]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {submitting && uploadProgress && (

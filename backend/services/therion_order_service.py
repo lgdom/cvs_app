@@ -35,7 +35,7 @@ THERION_EDIT_BASE_URL = f"{THERION_BASE_URL}/Autentificados/Ventas/Detalle/Pedid
 THERION_ESTADO_CUENTA_URL = f"{THERION_BASE_URL}/Autentificados/Ventas/ReporteEstadoCuenta.aspx"
 
 SESSION_TTL_SECONDS = 12 * 60  # Renovar antes del timeout de inactividad de ASP.NET
-CLIENTS_CACHE_TTL_SECONDS = 30 * 60
+CLIENTS_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60  # 30 días; solo refresca al pulsar "Actualizar clientes"
 
 
 class _SessionExpiredError(RuntimeError):

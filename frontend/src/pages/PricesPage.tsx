@@ -190,7 +190,42 @@ export function PricesPage() {
         <p className="text-sm text-[var(--ink-secondary)]">Cargando precios...</p>
       ) : viewMode === 'table' ? (
         <div className="border border-[var(--line-subtle)] rounded-lg bg-[var(--surface-sheet)] overflow-hidden">
-          <div tabIndex={0} role="region" aria-label="Tabla comparativa de precios" className="table-wrapper max-h-[520px]">
+          {/* Mobile stacked price grid */}
+          <div
+            role="list"
+            aria-label="Tabla comparativa de precios"
+            className="md:hidden divide-y divide-[var(--line-subtle)] max-h-[68vh] overflow-y-auto"
+          >
+            {filtered.map((p) => (
+              <div key={`m-${p.clave}`} role="listitem" className="px-3.5 py-3 space-y-2">
+                <div className="leading-snug">
+                  <span className="text-xs font-semibold text-[var(--ink-secondary)] tabular mr-1.5">{p.clave}</span>
+                  <span className="text-sm font-semibold text-[var(--ink-primary)]">{p.nombre}</span>
+                  {p.sustancia && (
+                    <div className="text-xs text-[var(--ink-secondary)] mt-0.5">{p.sustancia}</div>
+                  )}
+                </div>
+                {visibleLists.length > 0 && (
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {visibleLists.map((l) => (
+                      <div
+                        key={l}
+                        className="rounded-md bg-[var(--surface-subtle)] px-2.5 py-1.5 tabular"
+                      >
+                        <div className="text-[11px] font-medium text-[var(--ink-secondary)]">Lista {l}</div>
+                        <div className="text-sm font-semibold text-[var(--ink-primary)]">
+                          ${((p.prices[l] || 0) * qty).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div tabIndex={0} role="region" aria-label="Tabla comparativa de precios" className="hidden md:block table-wrapper max-h-[520px]">
             <table className="w-full text-left text-sm border-collapse">
               <thead className="sticky top-0 z-10 bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink-secondary)] border-b border-[var(--line-subtle)]">
                 <tr>
