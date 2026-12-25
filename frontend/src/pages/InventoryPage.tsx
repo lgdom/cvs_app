@@ -128,7 +128,9 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
     try {
       const [invRes, catRes, revRes, pricesRes] = await Promise.all([
         apiFetch<InventoryResponse>(`/api/inventory?force=${force ? 'true' : 'false'}`),
-        apiFetch<{ clients: ClientItem[] }>('/api/inventory/catalogs'),
+        apiFetch<{ clients: ClientItem[]; clients_source?: string }>(
+          `/api/inventory/catalogs?force_clients=${force ? 'true' : 'false'}`
+        ),
         apiFetch<RevisionItem[]>('/api/inventory/revision'),
         apiFetch<{ price_lists: string[] }>('/api/prices').catch(() => null),
       ]);
@@ -138,6 +140,7 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
       if (pricesRes?.price_lists) setAvailablePriceLists(pricesRes.price_lists);
       writeUserCache(user?.id, 'inventory', invRes);
       writeUserCache(user?.id, 'clients', catRes.clients);
+      if (catRes.clients_source === 'erp') writeUserCache(user?.id, 'erp_clients', catRes.clients);
       writeUserCache(user?.id, 'revision', revRes);
       if (force) setStatusMsg({ type: 'ok', text: 'Inventario actualizado.' });
     } catch (err) {

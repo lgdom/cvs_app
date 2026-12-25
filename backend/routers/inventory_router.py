@@ -25,11 +25,33 @@ router = APIRouter(prefix="/api/inventory", tags=["inventory"])
 
 
 @router.get("/catalogs")
-def get_catalogs(current_user: User = Depends(get_current_user)):
-    df_cli = get_clients_df()
+def get_catalogs(
+    force_clients: bool = False,
+    current_user: User = Depends(get_current_user),
+):
     df_prod = get_products_df()
+    clients = None
+    clients_source = "csv"
+
+    if current_user.can_sync_erp:
+        try:
+            from backend.services.therion_order_service import get_therion_session, get_default_therion_creds
+            u, p = get_default_therion_creds()
+            if u and p:
+                live = get_therion_session(current_user.id).get_agent_clients(force=force_clients)
+                if live:
+                    clients = live
+                    clients_source = "erp"
+        except Exception:
+            clients = None
+
+    if clients is None:
+        df_cli = get_clients_df()
+        clients = df_cli.to_dict("records")
+
     return {
-        "clients": df_cli.to_dict("records"),
+        "clients": clients,
+        "clients_source": clients_source,
         "products": df_prod.to_dict("records"),
     }
 
