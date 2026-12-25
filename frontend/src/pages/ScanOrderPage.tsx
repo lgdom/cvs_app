@@ -16,6 +16,7 @@ import { readUserCache, writeUserCache } from '../lib/offlineStore';
 import { useAuth } from '../context/AuthContext';
 import type { TabKey } from '../components/Layout';
 import { ClientSearchSelect } from '../components/ClientSearchSelect';
+import { QuantityStepper } from '../components/QuantityStepper';
 
 interface CatalogProduct {
   CODIGO: string;
@@ -425,7 +426,7 @@ export function ScanOrderPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px] gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2.5">
                   <select
                     aria-label="Producto del catálogo"
                     value={line.codigo || ''}
@@ -439,13 +440,13 @@ export function ScanOrderPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
                       </option>
                     ))}
                   </select>
-                  <input
-                    aria-label="Cantidad"
-                    type="number"
-                    min={1}
+                  <QuantityStepper
                     value={line.cantidad}
-                    onChange={(e) => updateQty(line.id, Number(e.target.value))}
-                    className="w-full min-h-11 rounded-lg border border-[var(--line-strong)] px-3 text-center font-semibold tabular"
+                    min={1}
+                    size="md"
+                    ariaLabel="Cantidad"
+                    onChange={(val) => updateQty(line.id, val)}
+                    className="w-full"
                   />
                 </div>
 

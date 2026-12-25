@@ -15,6 +15,7 @@ import { smartFilter } from '../lib/smartSearch';
 import { useAuth } from '../context/AuthContext';
 import { ClientSearchSelect } from '../components/ClientSearchSelect';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { QuantityStepper } from '../components/QuantityStepper';
 
 interface ErpClient {
   cliente_id?: string;
@@ -735,7 +736,7 @@ export function ErpOrderPage() {
         </div>
 
         {/* Quick add product */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_90px] gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2.5">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--ink-secondary)]" />
             <input
@@ -746,13 +747,13 @@ export function ErpOrderPage() {
               className="w-full min-h-10 rounded-lg border border-[var(--line-strong)] pl-9 pr-3 text-sm"
             />
           </div>
-          <input
-            type="number"
-            min={1}
-            aria-label="Cantidad a agregar"
+          <QuantityStepper
             value={prodQty}
-            onChange={(e) => setProdQty(Math.max(1, Number(e.target.value) || 1))}
-            className="w-full min-h-10 rounded-lg border border-[var(--line-strong)] px-2 text-center text-sm font-semibold tabular"
+            min={1}
+            size="sm"
+            ariaLabel="Cantidad a agregar"
+            onChange={setProdQty}
+            className="w-full min-h-10"
           />
         </div>
 
@@ -800,22 +801,17 @@ export function ErpOrderPage() {
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-[105px_1fr] gap-2.5 items-center">
-                    <label className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
-                      <span>Cant.</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        value={ln.cantidad}
-                        onChange={(e) => {
-                          const val = Math.max(1, Number(e.target.value) || 1);
-                          setLines((prev) => prev.map((x, i) => (i === idx ? { ...x, cantidad: val } : x)));
-                        }}
-                        className="w-full min-h-9 rounded-md border border-[var(--line-strong)] px-2 text-center text-sm font-semibold tabular"
-                      />
-                    </label>
-                    <label className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <QuantityStepper
+                      value={ln.cantidad}
+                      min={1}
+                      size="sm"
+                      ariaLabel={`Cantidad para ${ln.codigo}`}
+                      onChange={(val) =>
+                        setLines((prev) => prev.map((x, i) => (i === idx ? { ...x, cantidad: val } : x)))
+                      }
+                    />
+                    <label className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)] flex-1 min-w-[120px]">
                       <span>Lista</span>
                       {config && config.price_lists.length > 0 ? (
                         <select
@@ -861,15 +857,14 @@ export function ErpOrderPage() {
                         <span className="font-medium text-[var(--ink-primary)]">{ln.producto}</span>
                       </td>
                       <td className="px-2.5 py-2.5 text-center">
-                        <input
-                          type="number"
-                          min={1}
+                        <QuantityStepper
                           value={ln.cantidad}
-                          onChange={(e) => {
-                            const val = Math.max(1, Number(e.target.value) || 1);
-                            setLines((prev) => prev.map((x, i) => (i === idx ? { ...x, cantidad: val } : x)));
-                          }}
-                          className="w-16 min-h-8 rounded-md border border-[var(--line-strong)] text-center text-sm tabular"
+                          min={1}
+                          size="sm"
+                          ariaLabel={`Cantidad para ${ln.codigo}`}
+                          onChange={(val) =>
+                            setLines((prev) => prev.map((x, i) => (i === idx ? { ...x, cantidad: val } : x)))
+                          }
                         />
                       </td>
                       <td className="px-2.5 py-2.5">

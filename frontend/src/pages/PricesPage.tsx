@@ -4,6 +4,7 @@ import { apiFetch } from '../lib/api';
 import { readUserCache, writeUserCache } from '../lib/offlineStore';
 import { smartFilter } from '../lib/smartSearch';
 import { useAuth } from '../context/AuthContext';
+import { QuantityStepper } from '../components/QuantityStepper';
 
 interface PriceProduct {
   clave: string;
@@ -96,7 +97,7 @@ export function PricesPage() {
       <div className="space-y-3">
         <div
           className={`grid grid-cols-1 gap-3 items-end ${
-            viewMode === 'cards' ? 'sm:grid-cols-[1fr_100px_150px_170px]' : 'sm:grid-cols-[1fr_110px_160px]'
+            viewMode === 'cards' ? 'sm:grid-cols-[1fr_140px_150px_170px]' : 'sm:grid-cols-[1fr_140px_160px]'
           }`}
         >
           <div className="relative">
@@ -114,16 +115,14 @@ export function PricesPage() {
             />
           </div>
           <div>
-            <label htmlFor="price-qty" className="block text-sm font-medium text-[var(--ink-primary)] mb-1">
-              Piezas
-            </label>
-            <input
-              id="price-qty"
-              type="number"
-              min={1}
+            <span className="block text-sm font-medium text-[var(--ink-primary)] mb-1">Piezas</span>
+            <QuantityStepper
               value={qty}
-              onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-              className="w-full min-h-12 rounded-lg border border-[var(--line-strong)] px-3 text-center font-semibold tabular"
+              min={1}
+              size="md"
+              ariaLabel="Piezas"
+              onChange={setQty}
+              className="w-full min-h-12"
             />
           </div>
           <div>

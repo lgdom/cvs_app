@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
   Send,
+  Check,
 } from 'lucide-react';
 import { apiDownloadBlob, apiFetch, getToken } from '../lib/api';
 import { readUserCache, writeUserCache } from '../lib/offlineStore';
@@ -21,6 +22,7 @@ import { smartFilter } from '../lib/smartSearch';
 import { useAuth } from '../context/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ClientSearchSelect } from '../components/ClientSearchSelect';
+import { QuantityStepper } from '../components/QuantityStepper';
 import type { TabKey } from '../components/Layout';
 
 interface InventoryItem {
@@ -85,6 +87,7 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
+  const [justAdded, setJustAdded] = useState<Record<string, boolean>>({});
   const [selectedClient, setSelectedClient] = useState('');
   const [recordDate, setRecordDate] = useState(localTodayIso);
   const [includeSubstance, setIncludeSubstance] = useState(true);
@@ -165,6 +168,7 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
       });
       return;
     }
+    if (revision.some((r) => r.id < 0)) return;
 
     let cancelled = false;
     const timer = setTimeout(async () => {
@@ -246,98 +250,183 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
     [visibleSlice, qtyMap]
   );
 
-  const handleAddRevision = async (item: InventoryItem) => {
-    const qty = qtyMap[item.CODIGO] && qtyMap[item.CODIGO] > 0 ? qtyMap[item.CODIGO] : 1;
-    try {
-      const created = await apiFetch<RevisionItem[]>('/api/inventory/revision', {
-        method: 'POST',
-        body: JSON.stringify({
-          items: [
-            {
-              codigo: item.CODIGO,
-              producto: item.PRODUCTO,
-              sustancia: item.SUSTANCIA,
-              existencia: item.EXISTENCIA,
-              corta_cad: item.CORTA_CAD,
-              solicitado: qty,
-            },
-          ],
-        }),
-      });
-      const updated = [...revision, ...created];
-      setRevision(updated);
-      writeUserCache(user?.id, 'revision', updated);
-      setQtyMap((prev) => {
+  const flashAdded = (codes: string[]) => {
+    setJustAdded((prev) => {
+      const next = { ...prev };
+      for (const c of codes) next[c] = true;
+      return next;
+    });
+    setTimeout(() => {
+      setJustAdded((prev) => {
         const next = { ...prev };
-        delete next[item.CODIGO];
+        for (const c of codes) delete next[c];
         return next;
       });
-      setStatusMsg({ type: 'ok', text: `Agregado ${item.CODIGO} (${qty} pzas).` });
-    } catch (err) {
-      setStatusMsg({ type: 'err', text: err instanceof Error ? err.message : 'No se pudo agregar.' });
-    }
+    }, 700);
   };
 
-  const handleBatchAdd = async (targetItems: InventoryItem[]) => {
-    if (targetItems.length === 0) return;
-    setBatchAdding(true);
-    setStatusMsg(null);
-    try {
-      const created = await apiFetch<RevisionItem[]>('/api/inventory/revision', {
-        method: 'POST',
-        body: JSON.stringify({
-          items: targetItems.map((item) => ({
+  const setItemQty = (codigo: string, nextVal: number) => {
+    setQtyMap((prev) => {
+      const next = { ...prev };
+      if (nextVal <= 0) delete next[codigo];
+      else next[codigo] = nextVal;
+      return next;
+    });
+  };
+
+  const handleAddRevision = (item: InventoryItem) => {
+    const qty = qtyMap[item.CODIGO] && qtyMap[item.CODIGO] > 0 ? qtyMap[item.CODIGO] : 1;
+    const tempId = -(Date.now() + Math.floor(Math.random() * 10000));
+    const optimistic: RevisionItem = {
+      id: tempId,
+      codigo: item.CODIGO,
+      producto: item.PRODUCTO,
+      sustancia: item.SUSTANCIA,
+      existencia: item.EXISTENCIA,
+      corta_cad: item.CORTA_CAD,
+      solicitado: qty,
+    };
+
+    // Instant UI update
+    setRevision((prev) => {
+      const updated = [...prev, optimistic];
+      writeUserCache(user?.id, 'revision', updated);
+      return updated;
+    });
+    setItemQty(item.CODIGO, 0);
+    flashAdded([item.CODIGO]);
+    setStatusMsg({ type: 'ok', text: `Agregado ${item.CODIGO} (${qty} pzas).` });
+
+    // Background persistence
+    apiFetch<RevisionItem[]>('/api/inventory/revision', {
+      method: 'POST',
+      body: JSON.stringify({
+        items: [
+          {
             codigo: item.CODIGO,
             producto: item.PRODUCTO,
             sustancia: item.SUSTANCIA,
             existencia: item.EXISTENCIA,
             corta_cad: item.CORTA_CAD,
-            solicitado: qtyMap[item.CODIGO] && qtyMap[item.CODIGO] > 0 ? qtyMap[item.CODIGO] : 1,
-          })),
-        }),
+            solicitado: qty,
+          },
+        ],
+      }),
+    })
+      .then((created) => {
+        if (created && created[0]) {
+          setRevision((prev) => {
+            const reconciled = prev.map((r) => (r.id === tempId ? created[0] : r));
+            writeUserCache(user?.id, 'revision', reconciled);
+            return reconciled;
+          });
+        }
+      })
+      .catch((err) => {
+        setRevision((prev) => {
+          const rolledBack = prev.filter((r) => r.id !== tempId);
+          writeUserCache(user?.id, 'revision', rolledBack);
+          return rolledBack;
+        });
+        setStatusMsg({ type: 'err', text: err instanceof Error ? err.message : 'No se pudo guardar en servidor.' });
       });
-      const updated = [...revision, ...created];
-      setRevision(updated);
-      writeUserCache(user?.id, 'revision', updated);
-      setQtyMap((prev) => {
-        const next = { ...prev };
-        for (const it of targetItems) delete next[it.CODIGO];
-        return next;
-      });
-      setStatusMsg({
-        type: 'ok',
-        text: `${targetItems.length} ${targetItems.length === 1 ? 'producto agregado' : 'productos agregados'}.`,
-      });
-    } catch (err) {
-      setStatusMsg({ type: 'err', text: err instanceof Error ? err.message : 'No se pudieron agregar.' });
-    } finally {
-      setBatchAdding(false);
-    }
   };
 
-  const handleDeleteRevItem = async (id: number) => {
-    try {
-      await apiFetch('/api/inventory/revision/delete-batch', {
-        method: 'POST',
-        body: JSON.stringify({ ids: [id] }),
-      });
-      const updated = revision.filter((r) => r.id !== id);
-      setRevision(updated);
+  const handleBatchAdd = (targetItems: InventoryItem[]) => {
+    if (targetItems.length === 0) return;
+    setBatchAdding(true);
+    setStatusMsg(null);
+    const baseTemp = -Date.now();
+    const optimisticItems: RevisionItem[] = targetItems.map((item, idx) => ({
+      id: baseTemp - idx - 1,
+      codigo: item.CODIGO,
+      producto: item.PRODUCTO,
+      sustancia: item.SUSTANCIA,
+      existencia: item.EXISTENCIA,
+      corta_cad: item.CORTA_CAD,
+      solicitado: qtyMap[item.CODIGO] && qtyMap[item.CODIGO] > 0 ? qtyMap[item.CODIGO] : 1,
+    }));
+    const tempIds = new Set(optimisticItems.map((o) => o.id));
+
+    // Instant UI update
+    setRevision((prev) => {
+      const updated = [...prev, ...optimisticItems];
       writeUserCache(user?.id, 'revision', updated);
-    } catch (err) {
+      return updated;
+    });
+    setQtyMap((prev) => {
+      const next = { ...prev };
+      for (const it of targetItems) delete next[it.CODIGO];
+      return next;
+    });
+    flashAdded(targetItems.map((it) => it.CODIGO));
+    setStatusMsg({
+      type: 'ok',
+      text: `${targetItems.length} ${targetItems.length === 1 ? 'producto agregado' : 'productos agregados'}.`,
+    });
+
+    apiFetch<RevisionItem[]>('/api/inventory/revision', {
+      method: 'POST',
+      body: JSON.stringify({
+        items: optimisticItems.map((o) => ({
+          codigo: o.codigo,
+          producto: o.producto,
+          sustancia: o.sustancia,
+          existencia: o.existencia,
+          corta_cad: o.corta_cad,
+          solicitado: o.solicitado,
+        })),
+      }),
+    })
+      .then((created) => {
+        setRevision((prev) => {
+          const withoutTemp = prev.filter((r) => !tempIds.has(r.id));
+          const reconciled = [...withoutTemp, ...created];
+          writeUserCache(user?.id, 'revision', reconciled);
+          return reconciled;
+        });
+      })
+      .catch((err) => {
+        setRevision((prev) => {
+          const rolledBack = prev.filter((r) => !tempIds.has(r.id));
+          writeUserCache(user?.id, 'revision', rolledBack);
+          return rolledBack;
+        });
+        setStatusMsg({ type: 'err', text: err instanceof Error ? err.message : 'No se pudieron guardar.' });
+      })
+      .finally(() => {
+        setBatchAdding(false);
+      });
+  };
+
+  const handleDeleteRevItem = (id: number) => {
+    const previous = revision;
+    const updated = previous.filter((r) => r.id !== id);
+    setRevision(updated);
+    writeUserCache(user?.id, 'revision', updated);
+
+    if (id < 0) return;
+    apiFetch('/api/inventory/revision/delete-batch', {
+      method: 'POST',
+      body: JSON.stringify({ ids: [id] }),
+    }).catch((err) => {
+      setRevision(previous);
+      writeUserCache(user?.id, 'revision', previous);
       setStatusMsg({ type: 'err', text: err instanceof Error ? err.message : 'No se pudo quitar.' });
-    }
+    });
   };
 
-  const handleClearRevision = async () => {
+  const handleClearRevision = () => {
     setConfirmClearOpen(false);
-    try {
-      await apiFetch('/api/inventory/revision', { method: 'DELETE' });
-      setRevision([]);
-      writeUserCache(user?.id, 'revision', []);
-    } catch (err) {
+    const previous = revision;
+    setRevision([]);
+    writeUserCache(user?.id, 'revision', []);
+
+    apiFetch('/api/inventory/revision', { method: 'DELETE' }).catch((err) => {
+      setRevision(previous);
+      writeUserCache(user?.id, 'revision', previous);
       setStatusMsg({ type: 'err', text: err instanceof Error ? err.message : 'No se pudo vaciar la lista.' });
-    }
+    });
   };
 
   const handlePrepareErpOrder = () => {
@@ -803,35 +892,27 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
                       </div>
 
                       <div className="inline-flex items-center gap-1.5 shrink-0">
-                        <input
-                          type="number"
-                          inputMode="numeric"
+                        <QuantityStepper
+                          value={currentQty}
                           min={0}
-                          placeholder="0"
-                          aria-label={`Piezas para ${item.CODIGO}`}
-                          value={currentQty ?? ''}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            setQtyMap((prev) => {
-                              const next = { ...prev };
-                              if (raw === '' || Number(raw) <= 0) delete next[item.CODIGO];
-                              else next[item.CODIGO] = Math.floor(Number(raw));
-                              return next;
-                            });
-                          }}
-                          className={`w-16 min-h-9 rounded-md border px-2 text-center text-sm tabular ${
-                            currentQty && currentQty > 0
-                              ? 'border-[var(--brand)] bg-[var(--brand-soft)] font-semibold text-[var(--brand)]'
-                              : 'border-[var(--line-strong)]'
-                          }`}
+                          size="sm"
+                          highlight={Boolean(currentQty && currentQty > 0)}
+                          ariaLabel={`Piezas para ${item.CODIGO}`}
+                          onChange={(val) => setItemQty(item.CODIGO, val)}
                         />
                         <button
                           type="button"
                           onClick={() => handleAddRevision(item)}
                           aria-label={`Agregar ${item.PRODUCTO}`}
-                          className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-primary)] hover:bg-[var(--brand)] hover:text-white transition-colors"
+                          className={`inline-flex items-center justify-center gap-1 min-h-9 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                            justAdded[item.CODIGO]
+                              ? 'bg-[var(--stock-ok)] text-white'
+                              : currentQty && currentQty > 0
+                              ? 'bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]'
+                              : 'bg-[var(--brand-soft)] text-[var(--brand)] hover:bg-[var(--brand)] hover:text-white'
+                          }`}
                         >
-                          <Plus className="h-4 w-4" />
+                          {justAdded[item.CODIGO] ? <Check className="h-4 w-4" /> : 'Agregar'}
                         </button>
                       </div>
                     </div>
@@ -889,34 +970,27 @@ export function InventoryPage({ onNavigate }: { onNavigate?: (tab: TabKey) => vo
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-1.5">
-                            <input
-                              type="number"
+                            <QuantityStepper
+                              value={currentQty}
                               min={0}
-                              placeholder="0"
-                              aria-label={`Piezas para ${item.CODIGO}`}
-                              value={currentQty ?? ''}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                setQtyMap((prev) => {
-                                  const next = { ...prev };
-                                  if (raw === '' || Number(raw) <= 0) delete next[item.CODIGO];
-                                  else next[item.CODIGO] = Math.floor(Number(raw));
-                                  return next;
-                                });
-                              }}
-                              className={`w-16 min-h-9 rounded-md border px-2 text-center text-sm tabular ${
-                                currentQty && currentQty > 0
-                                  ? 'border-[var(--brand)] bg-[var(--brand-soft)] font-semibold text-[var(--brand)]'
-                                  : 'border-[var(--line-strong)]'
-                              }`}
+                              size="sm"
+                              highlight={Boolean(currentQty && currentQty > 0)}
+                              ariaLabel={`Piezas para ${item.CODIGO}`}
+                              onChange={(val) => setItemQty(item.CODIGO, val)}
                             />
                             <button
                               type="button"
                               onClick={() => handleAddRevision(item)}
                               aria-label={`Agregar ${item.PRODUCTO}`}
-                              className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-primary)] hover:bg-[var(--brand)] hover:text-white transition-colors"
+                              className={`inline-flex items-center justify-center min-h-9 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                                justAdded[item.CODIGO]
+                                  ? 'bg-[var(--stock-ok)] text-white'
+                                  : currentQty && currentQty > 0
+                                  ? 'bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]'
+                                  : 'bg-[var(--brand-soft)] text-[var(--brand)] hover:bg-[var(--brand)] hover:text-white'
+                              }`}
                             >
-                              <Plus className="h-4 w-4" />
+                              {justAdded[item.CODIGO] ? <Check className="h-4 w-4" /> : 'Agregar'}
                             </button>
                           </div>
                         </td>
