@@ -12,6 +12,8 @@ __pycache__/
 service_account.json
 .streamlit/secrets.toml
 .env
+.env.render
+.neon
 
 # Archivos de sistema / Temp
 .DS_Store
@@ -38,3 +40,4 @@ APP_proyecto_backup_full.zip
 frontend/node_modules/
 frontend/dist/
 frontend/tsconfig.tsbuildinfo
+.neon

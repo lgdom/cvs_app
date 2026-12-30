@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
+import threading
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -29,12 +30,16 @@ def _ensure_migrations():
                 conn.execute(text("ALTER TABLE users ADD COLUMN can_sync_erp BOOLEAN NOT NULL DEFAULT 0"))
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+def _sync_private_assets_bg():
     try:
         sync_private_assets_from_drive(force=False)
     except Exception as exc:
         print(f"[startup] Aviso al sincronizar archivos privados desde Drive: {exc}")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    threading.Thread(target=_sync_private_assets_bg, daemon=True).start()
     Base.metadata.create_all(bind=engine)
     _ensure_migrations()
     db = SessionLocal()
@@ -68,7 +73,8 @@ app.include_router(cobro_router.router)
 app.include_router(erp_router.router)
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"status": "ok", "version": "2.0.0"}
 
